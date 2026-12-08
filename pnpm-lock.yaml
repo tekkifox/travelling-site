@@ -220,8 +220,8 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0(csso@5.0.5)(lightningcss@1.33.0)(webpack@5.113.0)
       cssnano:
-        specifier: ^10.0.1
-        version: 10.0.1(postcss@8.5.34)
+        specifier: ^10.0.2
+        version: 10.0.2(postcss@8.5.34)
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -230,16 +230,16 @@ importers:
         version: 2.10.2(webpack@5.113.0)
       terser-webpack-plugin:
         specifier: ^5.6.1
-        version: 5.6.1(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.113.0)
+        version: 5.6.1(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.113.0)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       webpack:
         specifier: ^5.113.0
-        version: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+        version: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
       webpack-cli:
-        specifier: ^7.3.1
-        version: 7.3.1(json5@2.2.3)(webpack@5.113.0)
+        specifier: ^7.3.2
+        version: 7.3.2(json5@2.2.3)(webpack@5.113.0)
 
 packages:
 
@@ -1277,8 +1277,8 @@ packages:
     peerDependencies:
       postcss: ^8.5.13
 
-  cssnano@10.0.1:
-    resolution: {integrity: sha512-DQme3LsWE8PlaM4pyNY4XeCtRTLBSm1I82ovKUPcZHtsnHYbgxvxgGm187J+tyTj7j0zoWCOKClvJR/ugMu2MQ==}
+  cssnano@10.0.2:
+    resolution: {integrity: sha512-Vim337oR3Yj2bquHoyG1+lF2NRHsyFgqb3F7CwCEq6K6KJTCG/mtJyV462IZa8EoRe6ALqfVHLYskUjDwppA2A==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
     peerDependencies:
       postcss: ^8.5.34
@@ -2279,12 +2279,12 @@ packages:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
 
-  webpack-cli@7.3.1:
-    resolution: {integrity: sha512-enXzN0/2fWHX3tP2gpTV6U8/zz5RSbfWjSAc0VXOi0+hOY4ePdHanA+2kxrAC/SX0LHO4fOX5c9G1TdwpvUj/g==}
+  webpack-cli@7.3.2:
+    resolution: {integrity: sha512-YHSjpICQcu4cWsz0KsQVDrXuCYPs2O4r7TqY3tIZEiriAzaYKm9C9Lm87BRTmnR9m5wX8C1ivnGz/b3P+LKPzw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
     peerDependencies:
-      '@bomb.sh/tab': ^0.0.22
+      '@bomb.sh/tab': ^0.0.22 || ^0.0.23
       js-yaml: ^4.0.0 || ^5.0.0
       json5: ^2.2.3
       toml: ^3.0.0 || ^4.0.0 || ^5.0.0
@@ -3274,7 +3274,7 @@ snapshots:
       '@babel/core': 8.1.5
       find-up: 5.0.0
     optionalDependencies:
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
 
   baseline-browser-mapping@2.11.42: {}
 
@@ -3353,7 +3353,7 @@ snapshots:
       postcss-value-parser: 4.2.0
       semver: 7.8.6
     optionalDependencies:
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
 
   css-minimizer-webpack-plugin@8.0.0(csso@5.0.5)(lightningcss@1.33.0)(webpack@5.113.0):
     dependencies:
@@ -3363,7 +3363,7 @@ snapshots:
       postcss: 8.5.34
       schema-utils: 4.8.6(webpack@5.113.0)
       serialize-javascript: 7.1.5
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
     optionalDependencies:
       csso: 5.0.5
       lightningcss: 1.33.0
@@ -3430,7 +3430,7 @@ snapshots:
     dependencies:
       postcss: 8.5.34
 
-  cssnano@10.0.1(postcss@8.5.34):
+  cssnano@10.0.2(postcss@8.5.34):
     dependencies:
       '@colordx/core': 7.5.0
       '@csstools/css-tokenizer': 4.0.3
@@ -3713,16 +3713,16 @@ snapshots:
     dependencies:
       schema-utils: 4.8.6(webpack@5.113.0)
       tapable: 2.3.5
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
 
-  minimizer-webpack-plugin@5.14.1(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack@5.113.0):
+  minimizer-webpack-plugin@5.14.1(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack@5.113.0):
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0)
       terser: 5.51.4
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
     optionalDependencies:
-      cssnano: 10.0.1(postcss@8.5.34)
+      cssnano: 10.0.2(postcss@8.5.34)
       csso: 5.0.5
       lightningcss: 1.33.0
       postcss: 8.5.34
@@ -4042,7 +4042,7 @@ snapshots:
       ajv-formats: 3.0.1
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
 
   semver@7.8.6: {}
 
@@ -4093,15 +4093,15 @@ snapshots:
 
   tapable@2.3.5: {}
 
-  terser-webpack-plugin@5.6.1(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.113.0):
+  terser-webpack-plugin@5.6.1(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.113.0):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.113.0)
       terser: 5.51.4
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
     optionalDependencies:
-      cssnano: 10.0.1(postcss@8.5.34)
+      cssnano: 10.0.2(postcss@8.5.34)
       csso: 5.0.5
       lightningcss: 1.33.0
       postcss: 8.5.34
@@ -4206,14 +4206,14 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-cli@7.3.1(json5@2.2.3)(webpack@5.113.0):
+  webpack-cli@7.3.2(json5@2.2.3)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
       envinfo: 7.21.0
       interpret: 3.1.1
       rechoir: 1.0.0
-      webpack: 5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2)
       webpack-merge: 6.0.1
     optionalDependencies:
       json5: 2.2.3
@@ -4226,7 +4226,7 @@ snapshots:
 
   webpack-sources@3.7.1: {}
 
-  webpack@5.113.0(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.1):
+  webpack@5.113.0(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack-cli@7.3.2):
     dependencies:
       '@types/estree': 1.0.11
       '@types/json-schema': 7.0.15
@@ -4239,13 +4239,13 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.14.1(cssnano@10.0.1(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack@5.113.0)
+      minimizer-webpack-plugin: 5.14.1(cssnano@10.0.2(postcss@8.5.34))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(webpack@5.113.0)
       schema-utils: 4.8.6(webpack@5.113.0)
       tapable: 2.3.5
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(json5@2.2.3)(webpack@5.113.0)
+      webpack-cli: 7.3.2(json5@2.2.3)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

@@ -83,16 +83,16 @@ jobs:
           cache-from: type=gha,scope=arm64
           cache-to: type=gha,mode=max,scope=arm64
 
-  # Ask the deploy gateway on the tailnet to pull and recreate the stack from
-  # its Ansible-managed files. This repository is public and the shared
-  # deploy-stack.yml workflow lives in the private infrastructure-as-code
-  # repository, which GitHub will not let a public repository call, so the
-  # transport is duplicated here. The gateway validates the host and stack
-  # itself; this job only delivers the request. It runs after the push, so the
-  # deploy always pulls the image this run just built. The runner is
-  # GitHub-hosted and ephemeral, so it joins the tailnet for the run, uses this
-  # repository's gateway key, and pins the gateway host key instead of trusting
-  # a first-use key.
+  # Ask the deploy seat on the tailnet to pull and recreate the stack from
+  # its Ansible-managed files, through the seat's deploy-hop forced command.
+  # This repository is public and the shared deploy-stack.yml workflow lives in
+  # the private infrastructure-as-code repository, which GitHub will not let a
+  # public repository call, so the transport is duplicated here. The seat
+  # validates the host and stack itself; this job only delivers the request.
+  # It runs after the push, so the deploy always pulls the image this run just
+  # built. The runner is GitHub-hosted and ephemeral, so it joins the tailnet
+  # for the run, uses this repository's deploy-seat key, and pins the seat host
+  # key instead of trusting a first-use key.
   deploy:
     name: Deploy travelling-site
     needs: [build]
@@ -107,25 +107,26 @@ jobs:
           authkey: ${{ secrets.TS_AUTHKEY }}
           hostname: gh-travelling-site-${{ github.run_id }}
 
-      - name: Install the gateway key and its pinned host key
+      - name: Install the deploy-seat key and its pinned host key
         env:
-          GATEWAY_KEY: ${{ secrets.DEPLOY_GATEWAY_SSH_KEY }}
-          GATEWAY_HOST_KEY: ${{ secrets.DEPLOY_GATEWAY_KNOWN_HOSTS }}
+          SEAT_KEY: ${{ secrets.DEPLOY_SEAT_SSH_KEY }}
+          SEAT_HOST_KEY: ${{ secrets.DEPLOY_SEAT_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           install -d -m 0700 "$HOME/.ssh"
-          printf '%s\n' "$GATEWAY_KEY" > "$HOME/.ssh/gateway"
-          chmod 0600 "$HOME/.ssh/gateway"
-          printf '%s\n' "$GATEWAY_HOST_KEY" > "$HOME/.ssh/gateway_known_hosts"
-          chmod 0600 "$HOME/.ssh/gateway_known_hosts"
+          printf '%s\n' "$SEAT_KEY" > "$HOME/.ssh/seat"
+          chmod 0600 "$HOME/.ssh/seat"
+          printf '%s\n' "$SEAT_HOST_KEY" > "$HOME/.ssh/seat_known_hosts"
+          chmod 0600 "$HOME/.ssh/seat_known_hosts"
 
-      - name: Ask the deploy gateway to deploy
+      - name: Ask the deploy seat to deploy
         run: |
           set -euo pipefail
-          ssh -i "$HOME/.ssh/gateway" \
+          ssh -T -i "$HOME/.ssh/seat" \
             -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile="$HOME/.ssh/gateway_known_hosts" \
+            -o UserKnownHostsFile="$HOME/.ssh/seat_known_hosts" \
             -o ConnectTimeout=30 \
-            deploy-hop@deploy-gateway.tail81cbd2.ts.net \
+            -p 32 \
+            deploy-hop@deploy-seat.tail81cbd2.ts.net \
             "deploy photos photos-travelling-site"

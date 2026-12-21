@@ -26,21 +26,21 @@
     "node": ">=24"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.8",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@babel/preset-react": "^8.1.5",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "babel-loader": "^10.1.1",
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "cssnano": "^10.1.1",
+    "cssnano": "^10.2.0",
     "jsdom": "^31.3.0",
     "mini-css-extract-plugin": "^2.10.2",
     "terser-webpack-plugin": "^5.6.1",
     "vitest": "^5.1.2",
-    "webpack": "^5.113.0",
+    "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3"
   },
   "dependencies": {

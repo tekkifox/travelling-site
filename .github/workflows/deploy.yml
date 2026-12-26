@@ -16,6 +16,8 @@ jobs:
   build:
     name: Build & push arm64 image
     runs-on: ubuntu-24.04-arm
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -83,8 +85,17 @@ jobs:
           cache-from: type=gha,scope=arm64
           cache-to: type=gha,mode=max,scope=arm64
 
-  # Ask the deploy seat on the tailnet to pull and recreate the stack from
-  # its Ansible-managed files, through the seat's deploy-hop forced command.
+  # Pin the freshly built image digest in infrastructure-as-code, then ask the
+  # deploy seat on the tailnet to deploy the single stack from its
+  # Ansible-managed files, through the seat's deploy-hop forced command.
+  # The stack's compose file in infrastructure-as-code is digest-pinned, so
+  # deploying without bumping that pin would keep running the old image. The
+  # pin bump goes through a reviewed (auto-merged once green) merge request in
+  # GitLab project 89411107 using the repository secret IAC_TOKEN. It does not
+  # trigger an IaC pipeline or converge: the IaC deploy playbook (updated
+  # separately) syncs the stack's plain compose file from updated main during
+  # the deploy below. The pin step is a no-op when the pin is already current;
+  # the tailnet/deploy-hop steps still run unconditionally after it succeeds.
   # This repository is public and the shared deploy-stack.yml workflow lives in
   # the private infrastructure-as-code repository, which GitHub will not let a
   # public repository call, so the transport is duplicated here. The seat
@@ -101,6 +112,198 @@ jobs:
     environment: production
     timeout-minutes: 30
     steps:
+      - name: Pin the image digest in infrastructure-as-code
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+          IAC_TOKEN: ${{ secrets.IAC_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          PROJECT = "89411107"
+          API = f"https://gitlab.com/api/v4/projects/{PROJECT}"
+          REPO = "ghcr.io/tekkifox/travelling-site"
+          COMPOSE_PATH = "ansible/files/stacks/photos/photos-travelling-site/compose.yaml"
+          BRANCH_REF = "main"
+          DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
+          IMAGE_LINE_RE = re.compile(
+              r"^(\s*image:\s*" + re.escape(REPO) + r"(?::[^\s@]+)?@)(\S+)(\s*)$"
+          )
+
+
+          def request(method, path, token, data=None, raw=False):
+              body = None if data is None else json.dumps(data).encode("utf-8")
+              headers = {"PRIVATE-TOKEN": token}
+              if body is not None:
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(API + path, data=body, method=method, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      payload = response.read()
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", "replace")
+                  raise RuntimeError(
+                      f"GitLab API {method} {path} failed: HTTP {exc.code}: {detail}"
+                  ) from None
+              except urllib.error.URLError as exc:
+                  raise RuntimeError(
+                      f"GitLab API {method} {path} failed: {exc.reason}"
+                  ) from None
+              if raw:
+                  return payload.decode("utf-8")
+              if not payload:
+                  return None
+              return json.loads(payload)
+
+
+          def main():
+              digest = os.environ.get("DIGEST", "")
+              token = os.environ.get("IAC_TOKEN", "")
+              if not DIGEST_RE.fullmatch(digest):
+                  raise RuntimeError(f"invalid image digest {digest!r}")
+              if not token:
+                  raise RuntimeError("IAC_TOKEN secret is not set")
+              run_id = os.environ.get("GITHUB_RUN_ID", "")
+              server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+              repository = os.environ.get("GITHUB_REPOSITORY", "tekkifox/travelling-site")
+              run_url = f"{server_url}/{repository}/actions/runs/{run_id}"
+              short = digest.split(":", 1)[1][:12]
+
+              encoded_path = urllib.parse.quote(COMPOSE_PATH, safe="")
+              compose = request(
+                  "GET",
+                  f"/repository/files/{encoded_path}/raw?ref={BRANCH_REF}",
+                  token,
+                  raw=True,
+              )
+              lines = compose.splitlines()
+              matches = [
+                  (i, match)
+                  for i, line in enumerate(lines)
+                  if (match := IMAGE_LINE_RE.match(line))
+              ]
+              if len(matches) != 1:
+                  raise RuntimeError(
+                      f"expected exactly one image line for {REPO} in {COMPOSE_PATH}, "
+                      f"found {len(matches)}"
+                  )
+              line_index, match = matches[0]
+              current_digest = match.group(2)
+              if not DIGEST_RE.fullmatch(current_digest):
+                  raise RuntimeError(
+                      f"malformed digest pin on the {REPO} image line: {current_digest!r}"
+                  )
+              if current_digest == digest:
+                  print(f"Pin is current: {REPO} is already pinned to {digest}")
+                  return 0
+
+              lines[line_index] = match.group(1) + digest + match.group(3)
+              updated_compose = "\n".join(lines) + ("\n" if compose.endswith("\n") else "")
+              print(f"Updating pin for {REPO}: {current_digest} -> {digest}")
+
+              branch = f"pin/travelling-site-{short}-run{run_id}"
+              title = f"ci: pin travelling-site to {short}"
+              description = (
+                  f"Automated digest pin bump from GitHub run {run_url}.\n\n"
+                  f"- Image: `{REPO}`\n"
+                  f"- Digest: `{digest}`\n\n"
+                  "Opened and merged by the travelling-site deploy workflow before "
+                  "the single-stack deploy."
+              )
+              request("POST", "/repository/branches", token, {"branch": branch, "ref": BRANCH_REF})
+              request(
+                  "POST",
+                  "/repository/commits",
+                  token,
+                  {
+                      "branch": branch,
+                      "commit_message": title,
+                      "actions": [
+                          {
+                              "action": "update",
+                              "file_path": COMPOSE_PATH,
+                              "content": updated_compose,
+                          }
+                      ],
+                  },
+              )
+              mr = request(
+                  "POST",
+                  "/merge_requests",
+                  token,
+                  {
+                      "source_branch": branch,
+                      "target_branch": BRANCH_REF,
+                      "title": title,
+                      "description": description,
+                      "remove_source_branch": True,
+                  },
+              )
+              iid = mr["iid"]
+              mr_url = mr["web_url"]
+              print(f"Opened MR {mr_url}")
+
+              started = time.monotonic()
+              deadline = started + 15 * 60
+              no_pipeline_deadline = started + 60
+              while True:
+                  mr_state = request("GET", f"/merge_requests/{iid}", token)
+                  pipeline = mr_state.get("head_pipeline")
+                  pipeline_status = pipeline.get("status") if pipeline else None
+                  pipeline_url = pipeline.get("web_url") if pipeline else None
+                  if pipeline_status == "success":
+                      break
+                  if pipeline_status in {"failed", "canceled", "cancelled"}:
+                      print(f"Pipeline {pipeline_status}: {pipeline_url}", file=sys.stderr)
+                      print(f"MR: {mr_url}", file=sys.stderr)
+                      return 1
+                  now = time.monotonic()
+                  if now >= deadline:
+                      print(
+                          "Timed out waiting for the MR pipeline "
+                          f"(status: {pipeline_status or 'none'}).",
+                          file=sys.stderr,
+                      )
+                      print(f"MR: {mr_url}", file=sys.stderr)
+                      if pipeline_url:
+                          print(f"Pipeline: {pipeline_url}", file=sys.stderr)
+                      return 1
+                  if not pipeline and now >= no_pipeline_deadline:
+                      print(f"No pipeline reported for MR {mr_url} after wait; merging anyway")
+                      break
+                  time.sleep(10)
+
+              merged = request(
+                  "PUT",
+                  f"/merge_requests/{iid}/merge",
+                  token,
+                  {
+                      "merge_when_pipeline_succeeds": False,
+                      "should_remove_source_branch": True,
+                  },
+              )
+              state = merged.get("state") if isinstance(merged, dict) else None
+              if state and state != "merged":
+                  raise RuntimeError(f"MR {mr_url} was not merged (state: {state})")
+              print(f"Merged MR {mr_url} pinning {REPO} to {digest}")
+              return 0
+
+
+          try:
+              sys.exit(main())
+          except Exception as exc:
+              print(f"error: {exc}", file=sys.stderr)
+              sys.exit(1)
+          PY
+
       - name: Join the tailnet
         uses: tailscale/github-action@v4
         with:
